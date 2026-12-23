@@ -20,7 +20,7 @@ Every entry records: date, scope, toolchain, findings by severity, and fix refer
 
 **Date:** 2026-12-23
 
-**Scope:** Bring the tree current as of 2026-12-23, on top of `main` after Dependabot merges of `golang.org/x/crypto` v0.60.0, `github/codeql-action/upload-sarif` v4.38.2, and `goreleaser/goreleaser-action` v7.3.0. Re-checked the Go toolchain, all module requirements, GitHub Actions SHA pins, the release workflow, and the Node bridge manifest. No application code changed. TLS verification is unchanged.
+**Scope:** Bring the tree current as of 2026-12-23, on top of `main` after Dependabot merges of `golang.org/x/crypto` v0.60.0, `golang.org/x/term` v0.48.0, `securego/gosec` v2.30.0, `github/codeql-action/upload-sarif` v4.38.2, and `goreleaser/goreleaser-action` v7.3.0. Re-checked the Go toolchain, all module requirements, GitHub Actions SHA pins, the release workflow, and the Node bridge manifest. No application code changed. TLS verification is unchanged.
 
 **Toolchain and checks:**
 - `go build ./...`, `go vet ./...`, and `staticcheck ./...` clean on linux, and `staticcheck` also clean with `GOOS=windows` and `GOOS=darwin`
@@ -34,7 +34,7 @@ Every entry records: date, scope, toolchain, findings by severity, and fix refer
 **Remediation:**
 - **Toolchain:** `go1.26.7` on `main` → `go1.26.12`. The `go 1.26.0` line is unchanged. Go 1.26 is still supported alongside 1.27. 1.26.12 is the current 1.26 patch and includes the 1.26.10 `crypto/x509` denylist (CVE-2026-111943), the 1.26.11 cgo/`cmd/go` and `net/http` fixes, and the 1.26.12 `mime`, `mime/multipart`, and `net/http` fixes. Go 1.27.5 was not adopted; that major-line move is left as a separate decision. `govulncheck` on 1.26.12 reports no called findings, including for `encoding/json`, which this scanner uses.
 - **Modules:** `golang.org/x/crypto` v0.60.0 → v0.62.0; `golang.org/x/term` v0.48.0 → v0.49.0; `golang.org/x/sys` v0.50.0 → v0.51.0 (indirect). No new requirements. `GO-2026-5932` is no longer reported against v0.62.0.
-- **Actions:** `actions/setup-go` v7.0.0 → v7.1.0; `securego/gosec` v2.29.0 → v2.31.0; `github/codeql-action/upload-sarif` v4.38.2 → v4.39.7. The CodeQL bump includes the fix for GHSA-r4rr-x8p7-qv2x. This workflow only calls `upload-sarif` and does not pass `registries` or `external-repository-token`, so the advisory's exposure conditions are not present here. `actions/checkout` v7.0.1, `golang/govulncheck-action` v1.1.0, and `goreleaser/goreleaser-action` v7.3.0 were already current.
+- **Actions:** `actions/setup-go` v7.0.0 → v7.1.0; `securego/gosec` v2.30.0 → v2.31.0; `github/codeql-action/upload-sarif` v4.38.2 → v4.39.7. The CodeQL bump includes the fix for GHSA-r4rr-x8p7-qv2x. This workflow only calls `upload-sarif` and does not pass `registries` or `external-repository-token`, so the advisory's exposure conditions are not present here. `actions/checkout` v7.0.1, `golang/govulncheck-action` v1.1.0, and `goreleaser/goreleaser-action` v7.3.0 were already current.
 
 **Follow-up:** Rebuild and replace released binaries. `main` still pins `go1.26.7`, so current builds and tags through v1.4.0 do not contain the 1.26.9–1.26.12 standard-library fixes. This repo publishes no container images. No project credentials to rotate. The OpenClaw plugin API pins were left unchanged because they are compatibility floors, not installed packages. The release workflow still floats GoReleaser with `~> v2`.
 
